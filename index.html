@@ -2,113 +2,103 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Manual Duplex Printer</title>
+<title>Duplex Printing</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2457d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Duplex Print">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light;--bg:#f6f6f3;--card:#fff;--text:#1c1c1a;--muted:#686862;--line:#e2e2dc;--accent:#2457d6;--on-accent:#fff;--ok:#14803c;--tint:#eef2fd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141414;--card:#1e1e1d;--text:#ececE8;--muted:#a1a19a;--line:#333330;--accent:#6b97ff;--on-accent:#0b1020;--ok:#4ade80;--tint:#1a2338}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#141414;--card:#1e1e1d;--text:#ececE8;--muted:#a1a19a;--line:#333330;--accent:#6b97ff;--on-accent:#0b1020;--ok:#4ade80;--tint:#1a2338}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{color-scheme:light dark;--bg:#f6f6f3;--card:#fff;--text:#1c1c1a;--muted:#686862;--line:#e2e2dc;--accent:#2457d6;--on-accent:#fff;--ok:#14803c;--tint:#eef2fd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1d;--text:#ececE8;--muted:#a1a19a;--line:#333330;--accent:#6b97ff;--on-accent:#0b1020;--ok:#4ade80;--tint:#1a2338}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.4rem;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 18px;font-size:.95rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.card h2{font-size:1rem;margin:0 0 10px}
+main{max-width:520px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:1.5rem;text-align:center;margin:0 0 22px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
-.pick{display:block;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;cursor:pointer;background:var(--tint)}
+.pick{display:block;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:20px 12px;cursor:pointer;background:var(--tint);margin-bottom:14px;word-break:break-word}
 .pick b{color:var(--accent)}
-.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0}
-.row label{flex:1}
-select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:58%}
-.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
-.chk input{margin-top:5px;width:18px;height:18px}
-.hint{color:var(--muted);font-size:.85rem;margin:4px 0 0}
-.batch{border-top:1px solid var(--line);padding:12px 0}
-.batch:first-of-type{border-top:0;padding-top:0}
-.batch .t{font-weight:600}
-.batch .s{color:var(--muted);font-size:.85rem;margin-bottom:8px}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{white-space:pre-line;line-height:1.3;font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 8px;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.pick small{display:block;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0}
+.row+.row,.chk+.row{border-top:1px solid var(--line)}
+.chk{display:flex;gap:10px;align-items:center;padding:0 0 12px}
+.chk input{width:18px;height:18px}
+select,input[type=number]{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+select{max-width:60%}
+.rng{display:flex;gap:8px;align-items:center;color:var(--muted)}
+input[type=number]{width:78px;text-align:center}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{white-space:pre-line;line-height:1.3;font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 8px;background:var(--accent);color:var(--on-accent);cursor:pointer}
 button.done{background:transparent;color:var(--ok);border:1.5px solid var(--ok)}
 button:disabled{opacity:.6;cursor:wait}
-ol{padding-left:20px;margin:0}
-ol li{margin-bottom:6px}
-#status{min-height:1.3em;font-size:.9rem;color:var(--muted);margin:8px 0 0}
-#status.err{color:#d33}
-.note{background:var(--tint);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+#sum,#status{text-align:center;font-size:.9rem;color:var(--muted);margin:10px 0 0;min-height:1.3em}
+.err{color:#d33!important}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>Manual Duplex Printer</h1>
-<p class="sub">Print any PDF on both sides with a single-sided printer. Pages are copied, not re-rendered, so text and images keep full quality.</p>
+<h1>Duplex Printing</h1>
 
-<div class="card">
-<h2>1. Choose your PDF</h2>
-<label class="pick" for="file"><b id="pickt">Tap to choose a PDF</b><br><span class="hint" id="meta">Works with large files. Nothing is uploaded; it all runs on your device.</span></label>
+<label class="pick" for="file"><b id="pickt">Select PDF</b><small id="meta"></small></label>
 <input type="file" id="file" accept="application/pdf,.pdf">
-<div id="status"></div>
-</div>
 
 <div class="card">
-<h2>2. Settings</h2>
 <div class="row"><label for="edge">Flip edge</label>
-<select id="edge"><option value="long">Long edge (book-style)</option><option value="short">Short edge (calendar-style)</option></select></div>
-<label class="chk"><input type="checkbox" id="rot" checked><span>Rotate back-side pages 180°<span class="hint" style="display:block">Matches what the HP driver did for long-edge. If the backs come out upside down, switch this. Landscape PDF? Try Short edge.</span></span></label>
+<select id="edge"><option value="long">Long edge</option><option value="short">Short edge</option></select></div>
+<label class="chk"><input type="checkbox" id="rot" checked><span>Rotate back pages 180°</span></label>
+<div class="row"><label for="from">Page range</label>
+<span class="rng"><input type="number" id="from" min="1" inputmode="numeric" placeholder="From"> to <input type="number" id="to" min="1" inputmode="numeric" placeholder="To"></span></div>
 <div class="row"><label for="ord">Page order in file</label>
-<select id="ord"><option value="asc">Ascending (printer reverses it)</option><option value="desc">Reversed (printer prints as-is)</option></select></div>
-<p class="hint">Face-up printers like yours usually print the last page first on their own. If page 1 ends up at the bottom of the stack, switch this.</p>
-<div class="row"><label for="per">Sheets per batch</label>
-<select id="per"><option value="10">10 sheets (20 pages)</option><option value="20" selected>20 sheets (40 pages)</option><option value="30">30 sheets (60 pages)</option><option value="50">50 sheets (100 pages)</option><option value="0">Everything in one batch</option></select></div>
-<p class="hint">Smaller batches are easier to reload and less likely to jam on big documents.</p>
+<select id="ord"><option value="asc">Ascending (Default)</option><option value="desc">Reversed</option></select></div>
 </div>
 
-<div class="card" id="out" hidden>
-<h2>3. Print each batch</h2>
-<div id="batches"></div>
+<div id="out" hidden>
+<div class="btns"><button id="b1"></button><button id="b2"></button></div>
+<div id="sum"></div>
 </div>
-
-<div class="card">
-<h2>How to print a batch</h2>
-<ol>
-<li>Tap <b>Print / Share</b> on <b>① Backs</b>, then choose <b>Print</b> (or HP Smart) in the share sheet. Set it to <b>single-sided</b> (two-sided off), scale <b>100% / Actual size</b>.</li>
-<li>Take the whole stack out of the output tray. Do not flip pages or change the order. Load it back into the input tray exactly as the HP app asks.</li>
-<li>Do the same with <b>② Fronts</b>, using the same settings. Page 1 comes out on top.</li>
-</ol>
-<p class="hint">Dense pages? Wait about 30 seconds before reloading so the ink dries. Use the same scale for both passes so the sides line up.</p>
-</div>
+<div id="status"></div>
 </main>
 
 <script src="pdf-lib.min.js"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var src=null,name='document',total=0,batches=[],done={},cache={};
+  var src=null,name='document',total=0,done={},cache={};
   var norm=function(a){return((a%360)+360)%360};
-  var pad=function(n){return String(n).padStart(2,'0')};
 
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   }
 
   function status(msg,err){var s=$('status');s.textContent=msg||'';s.className=err?'err':''}
-  function reset(){done={};cache={};if(src)render()}
+
+  function range(){
+    var a=parseInt($('from').value,10),b=parseInt($('to').value,10);
+    return(a>=1&&b>=a&&b<=total)?{s:a-1,e:b}:null;
+  }
+
+  function label(pass){
+    return (done[pass]?'✓ ':'')+(pass===1?'① Backs (even)':'② Fronts (odd)')+'\nPrint / Share';
+  }
+
+  function refresh(){
+    [1,2].forEach(function(p){var b=$('b'+p);b.textContent=label(p);b.className=done[p]?'done':''});
+    var r=range(),el=$('sum');
+    if(!r){el.textContent='Enter a page range between 1 and '+total;el.className='err';return}
+    var n=r.e-r.s,sh=Math.ceil(n/2);
+    el.className='';
+    el.textContent=n+' page'+(n>1?'s':'')+' · '+sh+' sheet'+(sh>1?'s':'')+(n%2?' · blank back on last sheet':'');
+  }
+
+  function reset(){done={};cache={};status('');if(src)refresh()}
 
   $('edge').addEventListener('change',function(){$('rot').checked=this.value==='long';reset()});
-  $('rot').addEventListener('change',reset);
-  $('ord').addEventListener('change',reset);
-  $('per').addEventListener('change',function(){if(src){plan();reset()}});
+  ['rot','ord','from','to'].forEach(function(id){$(id).addEventListener('input',reset);$(id).addEventListener('change',reset)});
 
   $('file').addEventListener('change',async function(e){
     var f=e.target.files[0];if(!f)return;
@@ -119,50 +109,18 @@ ol li{margin-bottom:6px}
       total=src.getPageCount();
       if(!total)throw new Error('This PDF has no pages.');
       name=f.name.replace(/\.pdf$/i,'').replace(/[\\\/:*?"<>|]+/g,'_').slice(0,80)||'document';
-      done={};cache={};
       $('pickt').textContent=f.name;
-      $('meta').textContent=total+' pages · '+Math.ceil(total/2)+' sheets of paper';
-      status('');plan();render();
+      $('meta').textContent=total+' pages';
+      $('from').value=1;$('to').value=total;$('from').max=$('to').max=total;
+      done={};cache={};status('');$('out').hidden=false;refresh();
     }catch(err){
       src=null;status('Could not open this PDF: '+(err&&err.message?err.message:'unknown error'),true);
     }
+    e.target.value='';
   });
 
-  function plan(){
-    var per=+$('per').value,size=per?per*2:total;
-    batches=[];
-    for(var s=0;s<total;s+=size)batches.push({s:s,e:Math.min(total,s+size)});
-  }
-
-  function label(bi,pass){
-    var base=(pass===1?'① Backs (even)':'② Fronts (odd)')+'\nPrint / Share';
-    return done[bi+':'+pass]?'✓ '+base:base;
-  }
-
-  function render(){
-    var box=$('batches');box.textContent='';
-    batches.forEach(function(b,bi){
-      var n=b.e-b.s,sheets=Math.ceil(n/2);
-      var d=document.createElement('div');d.className='batch';
-      var t=document.createElement('div');t.className='t';
-      t.textContent='Batch '+(bi+1)+' of '+batches.length;
-      var s=document.createElement('div');s.className='s';
-      s.textContent='Pages '+(b.s+1)+'–'+b.e+' · '+sheets+' sheet'+(sheets>1?'s':'')+(n%2?' · blank back added to last sheet':'');
-      var g=document.createElement('div');g.className='btns';
-      [1,2].forEach(function(pass){
-        var btn=document.createElement('button');
-        btn.textContent=label(bi,pass);
-        if(done[bi+':'+pass])btn.className='done';
-        btn.addEventListener('click',function(){run(bi,pass,btn)});
-        g.appendChild(btn);
-      });
-      d.appendChild(t);d.appendChild(s);d.appendChild(g);box.appendChild(d);
-    });
-    $('out').hidden=false;
-  }
-
-  async function build(b,pass){
-    var idx=[];for(var i=b.s;i<b.e;i++)idx.push(i);
+  async function build(r,pass){
+    var idx=[];for(var i=r.s;i<r.e;i++)idx.push(i);
     if(idx.length%2)idx.push(null);
     var S=idx.length/2,order=[];
     for(var k=1;k<=S;k++)order.push(pass===1?idx[2*k-1]:idx[2*k-2]);
@@ -174,7 +132,7 @@ ol li{margin-bottom:6px}
     var rotate=pass===1&&$('rot').checked;
     order.forEach(function(x){
       if(x===null){
-        var ref=src.getPage(b.e-1),sz=ref.getSize(),w=sz.width,h=sz.height;
+        var ref=src.getPage(r.e-1),sz=ref.getSize(),w=sz.width,h=sz.height;
         if(norm(ref.getRotation().angle)%180===90){var t=w;w=h;h=t}
         out.addPage([w,h]);return;
       }
@@ -198,35 +156,38 @@ ol li{margin-bottom:6px}
     a.href=URL.createObjectURL(c.blob);a.target='_blank';a.rel='noopener';
     a.textContent='Open the PDF';a.style.color='var(--accent)';
     s.appendChild(a);
-    s.appendChild(document.createTextNode(', then use the viewer’s Print option.'));
   }
 
-  async function run(bi,pass,btn){
-    var key=bi+':'+pass,all=document.querySelectorAll('#batches button');
-    all.forEach(function(x){x.disabled=true});
+  async function run(pass){
+    var r=range();
+    if(!r){status('Enter a valid page range.',true);return}
+    var btns=[$('b1'),$('b2')],btn=$('b'+pass);
+    btns.forEach(function(x){x.disabled=true});
     status('');
     try{
-      var c=cache[key];
+      var c=cache[pass];
       if(!c){
         btn.textContent='Building…';
-        var bytes=await build(batches[bi],pass);
-        c={fn:name+'_batch'+pad(bi+1)+'_'+(pass===1?'1-backs-even':'2-fronts-odd')+'.pdf',blob:new Blob([bytes],{type:'application/pdf'})};
-        cache={};cache[key]=c;
+        var bytes=await build(r,pass);
+        c={fn:name+'_p'+(r.s+1)+'-'+r.e+'_'+(pass===1?'1-backs-even':'2-fronts-odd')+'.pdf',blob:new Blob([bytes],{type:'application/pdf'})};
+        cache={};cache[pass]=c;
       }
       await share(c);
-      done[key]=true;
+      done[pass]=true;
     }catch(err){
       var n=err&&err.name;
       if(n==='AbortError')status('Cancelled.');
       else if(n==='NotAllowedError')status('The PDF is ready. Tap the same button once more to open the share sheet.');
-      else if(cache[key])openLink(cache[key]);
+      else if(cache[pass])openLink(cache[pass]);
       else status('Could not create the file: '+((err&&err.message)||'unknown error'),true);
     }finally{
-      all.forEach(function(x){x.disabled=false});
-      btn.textContent=label(bi,pass);
-      btn.className=done[key]?'done':'';
+      btns.forEach(function(x){x.disabled=false});
+      refresh();
     }
   }
+
+  $('b1').addEventListener('click',function(){run(1)});
+  $('b2').addEventListener('click',function(){run(2)});
 })();
 </script>
 </body>
