@@ -53,6 +53,10 @@ button:disabled{opacity:.6;cursor:wait}
 <label class="chk"><input type="checkbox" id="rot" checked><span>Rotate back pages 180°</span></label>
 <div class="row"><label for="from">Page range</label>
 <span class="rng"><input type="number" id="from" min="1" inputmode="numeric" placeholder="From"> to <input type="number" id="to" min="1" inputmode="numeric" placeholder="To"></span></div>
+<div class="row"><label for="ori">Orientation</label>
+<select id="ori"><option value="portrait">Portrait (Default)</option><option value="landscape">Landscape</option></select></div>
+<div class="row"><label for="per">Pages per sheet</label>
+<select id="per"><option value="1">1 (Default)</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="9">9</option></select></div>
 <div class="row"><label for="ord">Page order in file</label>
 <select id="ord"><option value="asc">Ascending (Default)</option><option value="desc">Reversed</option></select></div>
 </div>
@@ -90,15 +94,15 @@ button:disabled{opacity:.6;cursor:wait}
     [1,2].forEach(function(p){var b=$('b'+p);b.textContent=label(p);b.className=done[p]?'done':''});
     var r=range(),el=$('sum');
     if(!r){el.textContent='Enter a page range between 1 and '+total;el.className='err';return}
-    var n=r.e-r.s,sh=Math.ceil(n/2);
+    var n=r.e-r.s,V=Math.ceil(n/(+$('per').value)),sh=Math.ceil(V/2);
     el.className='';
-    el.textContent=n+' page'+(n>1?'s':'')+' · '+sh+' sheet'+(sh>1?'s':'')+(n%2?' · blank back on last sheet':'');
+    el.textContent=n+' page'+(n>1?'s':'')+' · '+sh+' sheet'+(sh>1?'s':'')+(V%2?' · blank back on last sheet':'');
   }
 
   function reset(){done={};cache={};status('');if(src)refresh()}
 
   $('edge').addEventListener('change',function(){$('rot').checked=this.value==='long';reset()});
-  ['rot','ord','from','to'].forEach(function(id){$(id).addEventListener('input',reset);$(id).addEventListener('change',reset)});
+  ['rot','ord','from','to','ori','per'].forEach(function(id){$(id).addEventListener('input',reset);$(id).addEventListener('change',reset)});
 
   $('file').addEventListener('change',async function(e){
     var f=e.target.files[0];if(!f)return;
@@ -119,26 +123,43 @@ button:disabled{opacity:.6;cursor:wait}
     e.target.value='';
   });
 
+  var A4=[595.28,841.89];
+  function grid(N,land){
+    return {1:[1,1],2:land?[2,1]:[1,2],4:[2,2],6:land?[3,2]:[2,3],9:[3,3]}[N];
+  }
+
   async function build(r,pass){
-    var idx=[];for(var i=r.s;i<r.e;i++)idx.push(i);
-    if(idx.length%2)idx.push(null);
-    var S=idx.length/2,order=[];
-    for(var k=1;k<=S;k++)order.push(pass===1?idx[2*k-1]:idx[2*k-2]);
+    var N=+$('per').value,land=$('ori').value==='landscape';
+    var W=land?A4[1]:A4[0],H=land?A4[0]:A4[1];
+    var cr=grid(N,land),cols=cr[0],rows=cr[1];
+    var m=N>1?16:0,gap=N>1?8:0;
+    var cw=(W-2*m-(cols-1)*gap)/cols,ch=(H-2*m-(rows-1)*gap)/rows;
+    var vp=[];
+    for(var s=r.s;s<r.e;s+=N){var grp=[];for(var i=s;i<Math.min(r.e,s+N);i++)grp.push(i);vp.push(grp)}
+    if(vp.length%2)vp.push(null);
+    var order=[];
+    for(var k=1;k<=vp.length/2;k++)order.push(pass===1?vp[2*k-1]:vp[2*k-2]);
     if($('ord').value==='desc')order.reverse();
     var out=await PDFLib.PDFDocument.create();
-    var real=order.filter(function(x){return x!==null});
-    var copied=real.length?await out.copyPages(src,real):[];
-    var map={};real.forEach(function(x,j){map[x]=copied[j]});
+    var need=[];
+    order.forEach(function(g){if(g)g.forEach(function(i){need.push(i)})});
+    var emb=need.length?await out.embedPages(need.map(function(i){return src.getPage(i)})):[];
+    var map={};need.forEach(function(i,j){map[i]=emb[j]});
     var rotate=pass===1&&$('rot').checked;
-    order.forEach(function(x){
-      if(x===null){
-        var ref=src.getPage(r.e-1),sz=ref.getSize(),w=sz.width,h=sz.height;
-        if(norm(ref.getRotation().angle)%180===90){var t=w;w=h;h=t}
-        out.addPage([w,h]);return;
-      }
-      var p=map[x];
-      if(rotate)p.setRotation(PDFLib.degrees(norm(p.getRotation().angle+180)));
-      out.addPage(p);
+    order.forEach(function(g){
+      var pg=out.addPage([W,H]);
+      if(rotate)pg.setRotation(PDFLib.degrees(180));
+      if(!g)return;
+      g.forEach(function(i,j){
+        var e=map[i],rt=norm(src.getPage(i).getRotation().angle);
+        var dw=rt%180?e.height:e.width,dh=rt%180?e.width:e.height;
+        var row=Math.floor(j/cols);
+        var cx=m+(j%cols)*(cw+gap),cy=H-m-(row+1)*ch-row*gap;
+        var sc=Math.min(cw/dw,ch/dh),w=dw*sc,h=dh*sc;
+        var X=cx+(cw-w)/2,Y=cy+(ch-h)/2,x=X,y=Y;
+        if(rt===90)y=Y+h;else if(rt===180){x=X+w;y=Y+h}else if(rt===270)x=X+w;
+        pg.drawPage(e,{x:x,y:y,xScale:sc,yScale:sc,rotate:PDFLib.degrees(-rt)});
+      });
     });
     return out.save();
   }
@@ -169,7 +190,7 @@ button:disabled{opacity:.6;cursor:wait}
       if(!c){
         btn.textContent='Building…';
         var bytes=await build(r,pass);
-        c={fn:name+'_p'+(r.s+1)+'-'+r.e+'_'+(pass===1?'1-backs-even':'2-fronts-odd')+'.pdf',blob:new Blob([bytes],{type:'application/pdf'})};
+        c={fn:name+'_p'+(r.s+1)+'-'+r.e+(+$('per').value>1?'_'+$('per').value+'up':'')+'_'+(pass===1?'1-backs-even':'2-fronts-odd')+'.pdf',blob:new Blob([bytes],{type:'application/pdf'})};
         cache={};cache[pass]=c;
       }
       await share(c);
